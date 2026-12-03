@@ -307,4 +307,29 @@ def show_leaderboard(rig, final_score):
         print(f"5th Place: {name_4} - {score_4} pts")
     else:
         print(f"1st Place: {name_1} - {score_1} pts")
-        print(f"2nd Place:
+        print(f"2nd Place: {name_2} - {score_2} pts")
+        print(f"3rd Place: {name_3} - {score_3} pts")
+        print(f"4th Place: {name_4} - {score_4} pts")
+        print(f"5th Place: {player_entry} - {final_score} pts")
+
+    print("========================================================")
+
+
+def main():
+    """Main function that runs the entire game from start to finish."""
+    goal_miles = 50
+
+    display_banner()
+    rig = setup_rig()
+
+    # Main game loop
+    while rig["miles_traveled"] < goal_miles and rig["fuel"] > 0 and rig["condition"] > 0:
+        display_dashboard(rig, goal_miles)
+        play_turn(rig)
+
+    final_score = show_final_report(rig, goal_miles)
+    show_leaderboard(rig, final_score)
+
+
+if __name__ == "__main__":
+    main()
