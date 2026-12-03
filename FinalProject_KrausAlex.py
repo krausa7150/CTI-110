@@ -439,10 +439,10 @@ def show_leaderboard(rig, final_score):
     print("      🏆 MOUNTAIN WOODS OVERLANDING LEADERBOARD 🏆      ")
     print("========================================================")
 
-    score_1 = 1850
+    score_1 = 1650
     name_1 = "Rubicon_Rick (Red Jeep Wrangler JLU)"
 
-    score_2 = 1550
+    score_2 = 1400
     name_2 = "Moab_Mike (Sarge Green Wrangler TJ)"
 
     score_3 = 1200
