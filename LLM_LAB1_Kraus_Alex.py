@@ -10,16 +10,16 @@ import time
 
 def display_banner():
     """Prints the Mountain Trail 4x4 ASCII banner and intro."""
-    print("--------------------------------------------------------")
+    print("========================================================")
     print("            /\\        /\\        /\\                      ")
     print("           /  \\      /  \\      /  \\     /\\              ")
     print("          /    \\    /    \\    /    \\   /  \\             ")
     print("   ^  ^  /------\\  /------\\  /------\\ /----\\  ^  ^      ")
     print("  /|\\/|\\         \\/        \\/        \\       /|\\/|\\     ")
-    print("   |  |    [o===o] MOUNTAIN TRAIL 4X4 [o===o] |  |      ")
-    print("--------------------------------------------------------")
-    print("Goal: Survive 50 miles of tight mountain woods trail!")
-    print("Customize your rig, manage tire PSI, and climb the Leaderboard.\n")
+    print("   |  |   🚙 [o===o] MOUNTAIN TRAIL 4X4 [o===o] 🏔️ |  |  ")
+    print("========================================================")
+    print("🌲 Goal: Survive 50 miles of tight mountain woods trail!")
+    print("🔧 Customize your rig, manage tire PSI, and climb the Leaderboard.\n")
     time.sleep(1)
 
 
@@ -31,7 +31,7 @@ def setup_rig():
         driver_name = "Trail Boss"
 
     # 2. Customize Vehicle Color
-    print("\n--- CHOOSE YOUR RIG COLOR ---")
+    print("\n--- 🎨 CHOOSE YOUR RIG COLOR ---")
     print("1. Red (Classic Trail Red)")
     print("2. Sarge Green")
     print("3. Hydro Blue")
@@ -48,7 +48,7 @@ def setup_rig():
         rig_color = "Red"
 
     # 3. Choose Vehicle / Generation (Size affects trail damage and fuel!)
-    print("\n--- CHOOSE YOUR OFF-ROAD RIG ---")
+    print("\n--- 🚙 CHOOSE YOUR OFF-ROAD RIG ---")
     print("1. Jeep Wrangler TJ 2-Door (Short wheelbase: Nimble, -2% damage on tight trails)")
     print("2. Jeep Wrangler JK Unlimited (Mid-size 4-Door: Balanced, standard wear & fuel)")
     print("3. Jeep Wrangler JLU 4-Door (Modern Overlander: Stable, +2% damage on tight trees)")
@@ -80,17 +80,17 @@ def setup_rig():
     full_rig = f"{rig_color} {rig_name}"
 
     # 4. Air Down Tires Option
-    print(f"\nYour {full_rig} is lined up at the trailhead!")
+    print(f"\n🏁 Your {full_rig} is lined up at the trailhead!")
     air_choice = input("Air down tires to 15 PSI for better rock grip? (-4% damage, +2% gas per turn) (y/n): ")
 
     if air_choice == "y" or air_choice == "Y":
         aired_down = True
-        print("-> Psssshhhh! Tires aired down to 15 PSI. Sidewalls are flexing nicely!\n")
+        print("-> 💨 Psssshhhh! Tires aired down to 15 PSI. Sidewalls are flexing nicely!\n")
     else:
         aired_down = False
-        print("-> Keeping street PSI (35 PSI). Watch out for sharp rocks and wheel slip!\n")
+        print("-> 🛞 Keeping street PSI (35 PSI). Watch out for sharp rocks and wheel slip!\n")
 
-    time.sleep(1.5)
+    time.sleep(1.2)
 
     # Main character/object dictionary whose values change throughout the game
     rig = {
@@ -109,34 +109,71 @@ def setup_rig():
     return rig
 
 
+def build_progress_bar(miles, goal_miles):
+    """Returns a visual trail progress bar string."""
+    total_slots = 15
+    progress = min(miles / goal_miles, 1.0)
+    filled = int(progress * total_slots)
+    remaining = total_slots - filled
+    return f"[{'🌲' * filled}🚙{'-' * remaining}🏔️] {miles}/{goal_miles} mi"
+
+
 def display_dashboard(rig, goal_miles):
-    """Displays the current stats from the rig dictionary."""
-    print("--------------------------------------------------------")
-    print(f"Rig: {rig['full_rig']} | Repair Kits: {rig['repair_kits']}")
+    """Displays the current stats and live trail progress bar."""
+    bar = build_progress_bar(rig["miles_traveled"], goal_miles)
+    print("\n========================================================")
+    print(f"🚙 Rig: {rig['full_rig']} | 🧰 Repair Kits: {rig['repair_kits']}")
+    print(f"🗺️  Trail: {bar}")
     print(
-        f"Miles: {rig['miles_traveled']}/{goal_miles} | "
-        f"Fuel: {rig['fuel']}% | "
-        f"Condition: {rig['condition']}% | "
-        f"Points: {rig['trail_points']}"
+        f"⛽ Fuel: {rig['fuel']}%  |  "
+        f"🔧 Condition: {rig['condition']}%  |  "
+        f"🏆 Points: {rig['trail_points']}"
     )
+    print("========================================================")
+
+
+def check_trail_encounter(rig):
+    """25% chance each turn to encounter a stranded Jeep on the trail."""
+    if random.randint(1, 4) == 1:
+        print("\n🚨 TRAIL ENCOUNTER: You spot a stranded Jeep stuck axle-deep in a muddy rut!")
+        print("1. 🪝 Hook up the winch and pull them out (-5% Fuel, +250 Trail Points)")
+        print("2. 👋 Give a polite wave and keep rolling (No fuel lost)")
+        help_choice = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if help_choice == "1":
+            rig["fuel"] -= 5
+            rig["trail_points"] += 250
+            print("-> 💪 Winch engaged! You pulled them right out. They toss you a grateful Jeep wave!")
+            print("   (-5% Fuel | +250 Trail Points)")
+        else:
+            print("-> You ease past the rut and stay focused on your own fuel gauge.")
+        time.sleep(1)
 
 
 def play_turn(rig):
     """Runs a single turn on the trail and updates the rig dictionary."""
+    # Check for random Stranded Jeep encounter
+    check_trail_encounter(rig)
+
+    # Stop turn early if winching ran the tank dry
+    if rig["fuel"] <= 0:
+        return
+
     # Pick a random trail obstacle
     obstacle_number = random.randint(1, 3)
     if obstacle_number == 1:
-        obstacle = "Deep Mud Pit"
+        obstacle = "🌊 Deep Mud Pit"
     elif obstacle_number == 2:
-        obstacle = "Jagged Boulder Field"
+        obstacle = "🪨 Jagged Boulder Field"
     else:
-        obstacle = "Tight Timber Mountain Climb"
+        obstacle = "🌲 Tight Timber Mountain Climb"
 
-    print(f"\nAHEAD IN THE WOODS: {obstacle}!")
-    print("1. Shift into 4-Lo and crawl (Safe, burns more gas, +100 pts)")
-    print("2. Floor it in 2-High (Fast, heavy damage risk, +200 pts)")
-    print("3. Take the tight woods bypass (Low damage, slow gain, +50 pts)")
-    print(f"4. Pull over & use Trail Repair Kit + Jerry Can ({rig['repair_kits']} left: +25% Cond, +15% Fuel)")
+    print(f"\n⚠️  AHEAD IN THE WOODS: {obstacle}!")
+    print("1. 🐢 Shift into 4-Lo and crawl (Safe, burns more gas, +100 pts)")
+    print("2. 🔥 Floor it in 2-High (Fast, heavy damage risk, +200 pts)")
+    print("3. 🌿 Take the tight woods bypass (Low damage, slow gain, +50 pts)")
+    print(f"4. 🧰 Pull over & use Repair Kit + Jerry Can ({rig['repair_kits']} left: +25% Cond, +15% Fuel)")
 
     choice = input("Choose your action (1, 2, 3, or 4): ")
     print("")
@@ -161,8 +198,8 @@ def play_turn(rig):
         rig["condition"] -= damage
         rig["trail_points"] += 100
 
-        print(f"You shifted your {rig['full_rig']} into 4-Lo and crawled over the {obstacle}!")
-        print(f"+{miles_gained} miles | -{fuel_used}% fuel | -{damage}% wear | +100 Trail Points")
+        print(f"🐢 You shifted your {rig['full_rig']} into 4-Lo and crawled over the {obstacle}!")
+        print(f"   +{miles_gained} miles | -{fuel_used}% fuel | -{damage}% wear | +100 Trail Points")
 
     elif choice == "2":
         miles_gained = random.randint(12, 17)
@@ -174,8 +211,8 @@ def play_turn(rig):
         rig["condition"] -= damage
         rig["trail_points"] += 200
 
-        print(f"You floored your {rig['full_rig']} through the {obstacle}! Mud and rocks flew everywhere.")
-        print(f"+{miles_gained} miles | -{fuel_used}% fuel | -{damage}% damage | +200 Trail Points")
+        print(f"🔥 You floored your {rig['full_rig']} through the {obstacle}! Mud and rocks flew everywhere.")
+        print(f"   +{miles_gained} miles | -{fuel_used}% fuel | -{damage}% damage | +200 Trail Points")
 
     elif choice == "3":
         miles_gained = random.randint(4, 7)
@@ -187,22 +224,22 @@ def play_turn(rig):
         rig["condition"] -= damage
         rig["trail_points"] += 50
 
-        print(f"You squeezed your {rig['full_rig']} through the narrow woods bypass around the {obstacle}.")
-        print(f"+{miles_gained} miles | -{fuel_used}% fuel | -{damage}% branch scrapes | +50 Trail Points")
+        print(f"🌿 You squeezed your {rig['full_rig']} through the narrow woods bypass around the {obstacle}.")
+        print(f"   +{miles_gained} miles | -{fuel_used}% fuel | -{damage}% branch scrapes | +50 Trail Points")
 
     elif choice == "4":
         if rig["repair_kits"] > 0:
             rig["repair_kits"] -= 1
             rig["condition"] = min(100, rig["condition"] + 25)
             rig["fuel"] = min(100, rig["fuel"] + 15)
-            print(f"You pulled your {rig['full_rig']} onto a flat rock, wrenched on the suspension, and dumped in the Jerry Can!")
-            print("+25% Condition | +15% Fuel | 0 miles gained this turn.")
+            print(f"🧰 You pulled your {rig['full_rig']} onto a flat rock, wrenched on the suspension, and dumped in the Jerry Can!")
+            print("   +25% Condition | +15% Fuel | 0 miles gained this turn.")
         else:
-            print("You already used your Trail Repair Kit and Jerry Can! You wasted 3% fuel looking in the trunk.")
+            print("❌ You already used your Trail Repair Kit and Jerry Can! You wasted 3% fuel looking in the trunk.")
             rig["fuel"] -= 3
 
     else:
-        print("Invalid gear selection! You idled on the trail and wasted 5% fuel.")
+        print("⚠️ Invalid gear selection! You idled on the trail and wasted 5% fuel.")
         rig["fuel"] -= 5
 
     time.sleep(1)
@@ -210,7 +247,6 @@ def play_turn(rig):
 
 def show_final_report(rig, goal_miles):
     """Calculates final score, displays the Bragging Rights report, and returns final_score."""
-    # Keep fuel and condition from showing negative numbers
     if rig["fuel"] < 0:
         rig["fuel"] = 0
     if rig["condition"] < 0:
@@ -218,33 +254,33 @@ def show_final_report(rig, goal_miles):
 
     total_gas_used = 100 - rig["fuel"]
 
-    print("\nCalculating your Trail Report...")
+    print("\n⏳ Calculating your Trail Report...")
     time.sleep(1.5)
 
     print("\n--------------------------------------------------------")
-    print("      /\\  /\\   TRAIL REPORT & BRAGGING RIGHTS   /\\  /\\  ")
-    print("-----/--\\/--\\----------------------------------/--\\/--\\-")
+    print("      /\\  /\\  🏁 TRAIL REPORT & BRAGGING RIGHTS 🏁 /\\  /\\ ")
+    print("-----/--\\/--\\-------------------------------------/--\\/--\\")
 
     if rig["miles_traveled"] >= goal_miles and rig["fuel"] > 0 and rig["condition"] > 0:
-        print(f"STATUS: VICTORY! {rig['driver_name']}'s {rig['full_rig']} conquered the mountain!")
+        print(f"🏆 STATUS: VICTORY! {rig['driver_name']}'s {rig['full_rig']} conquered the mountain!")
 
         bonus_points = (rig["fuel"] * 5) + (rig["condition"] * 10) + (rig["size_damage_mod"] * 25)
         final_score = rig["trail_points"] + bonus_points
 
         if rig["condition"] >= 80 and rig["fuel"] >= 25:
-            badge = "LEGENDARY TRAIL MASTER (Trail Rated Gold Badge)"
+            badge = "🥇 LEGENDARY TRAIL MASTER (Trail Rated Gold Badge)"
         elif rig["condition"] >= 55:
-            badge = "SEASONED OVERLANDER (Trail Rated Silver Badge)"
+            badge = "🥈 SEASONED OVERLANDER (Trail Rated Silver Badge)"
         else:
-            badge = "MUDDY SURVIVOR (Trail Rated Bronze Badge)"
+            badge = "🥉 MUDDY SURVIVOR (Trail Rated Bronze Badge)"
     else:
         if rig["fuel"] == 0:
-            print(f"STATUS: GAME OVER - {rig['driver_name']}'s {rig['full_rig']} ran out of gas deep in the woods!")
+            print(f"⛽ STATUS: GAME OVER - {rig['driver_name']}'s {rig['full_rig']} ran out of gas deep in the woods!")
         else:
-            print(f"STATUS: GAME OVER - {rig['driver_name']}'s {rig['full_rig']} snapped an axle! Calling for a winch recovery.")
+            print(f"💥 STATUS: GAME OVER - {rig['driver_name']}'s {rig['full_rig']} snapped an axle! Calling for a winch recovery.")
 
         final_score = rig["trail_points"]
-        badge = "STRANDED ROOKIE (Needs a Tow Strap)"
+        badge = "🪝 STRANDED ROOKIE (Needs a Tow Strap)"
 
     print("--------------------------------------------------------")
     print(f"Driver Name           : {rig['driver_name']}")
@@ -264,7 +300,7 @@ def show_leaderboard(rig, final_score):
     """Displays the leaderboard with the player's rank."""
     time.sleep(1.5)
     print("\n========================================================")
-    print("        MOUNTAIN WOODS OVERLANDING LEADERBOARD          ")
+    print("      🏆 MOUNTAIN WOODS OVERLANDING LEADERBOARD 🏆      ")
     print("========================================================")
 
     score_1 = 1850
@@ -282,35 +318,35 @@ def show_leaderboard(rig, final_score):
     player_entry = f"{rig['driver_name']} ({rig['full_rig']}) [YOU]"
 
     if final_score >= score_1:
-        print(f"1st Place: {player_entry} - {final_score} pts [NEW TRAIL RECORD!]")
-        print(f"2nd Place: {name_1} - {score_1} pts")
-        print(f"3rd Place: {name_2} - {score_2} pts")
-        print(f"4th Place: {name_3} - {score_3} pts")
-        print(f"5th Place: {name_4} - {score_4} pts")
+        print(f"🥇 1st Place: {player_entry} - {final_score} pts [NEW TRAIL RECORD!]")
+        print(f"🥈 2nd Place: {name_1} - {score_1} pts")
+        print(f"🥉 3rd Place: {name_2} - {score_2} pts")
+        print(f"   4th Place: {name_3} - {score_3} pts")
+        print(f"   5th Place: {name_4} - {score_4} pts")
     elif final_score >= score_2:
-        print(f"1st Place: {name_1} - {score_1} pts")
-        print(f"2nd Place: {player_entry} - {final_score} pts")
-        print(f"3rd Place: {name_2} - {score_2} pts")
-        print(f"4th Place: {name_3} - {score_3} pts")
-        print(f"5th Place: {name_4} - {score_4} pts")
+        print(f"🥇 1st Place: {name_1} - {score_1} pts")
+        print(f"🥈 2nd Place: {player_entry} - {final_score} pts")
+        print(f"🥉 3rd Place: {name_2} - {score_2} pts")
+        print(f"   4th Place: {name_3} - {score_3} pts")
+        print(f"   5th Place: {name_4} - {score_4} pts")
     elif final_score >= score_3:
-        print(f"1st Place: {name_1} - {score_1} pts")
-        print(f"2nd Place: {name_2} - {score_2} pts")
-        print(f"3rd Place: {player_entry} - {final_score} pts")
-        print(f"4th Place: {name_3} - {score_3} pts")
-        print(f"5th Place: {name_4} - {score_4} pts")
+        print(f"🥇 1st Place: {name_1} - {score_1} pts")
+        print(f"🥈 2nd Place: {name_2} - {score_2} pts")
+        print(f"🥉 3rd Place: {player_entry} - {final_score} pts")
+        print(f"   4th Place: {name_3} - {score_3} pts")
+        print(f"   5th Place: {name_4} - {score_4} pts")
     elif final_score >= score_4:
-        print(f"1st Place: {name_1} - {score_1} pts")
-        print(f"2nd Place: {name_2} - {score_2} pts")
-        print(f"3rd Place: {name_3} - {score_3} pts")
-        print(f"4th Place: {player_entry} - {final_score} pts")
-        print(f"5th Place: {name_4} - {score_4} pts")
+        print(f"🥇 1st Place: {name_1} - {score_1} pts")
+        print(f"🥈 2nd Place: {name_2} - {score_2} pts")
+        print(f"🥉 3rd Place: {name_3} - {score_3} pts")
+        print(f"   4th Place: {player_entry} - {final_score} pts")
+        print(f"   5th Place: {name_4} - {score_4} pts")
     else:
-        print(f"1st Place: {name_1} - {score_1} pts")
-        print(f"2nd Place: {name_2} - {score_2} pts")
-        print(f"3rd Place: {name_3} - {score_3} pts")
-        print(f"4th Place: {name_4} - {score_4} pts")
-        print(f"5th Place: {player_entry} - {final_score} pts")
+        print(f"🥇 1st Place: {name_1} - {score_1} pts")
+        print(f"🥈 2nd Place: {name_2} - {score_2} pts")
+        print(f"🥉 3rd Place: {name_3} - {score_3} pts")
+        print(f"   4th Place: {name_4} - {score_4} pts")
+        print(f"   5th Place: {player_entry} - {final_score} pts")
 
     print("========================================================")
 
