@@ -133,41 +133,173 @@ def display_dashboard(rig, goal_miles):
 
 
 def check_trail_encounter(rig):
-    """25% chance each turn to encounter a stranded Jeep on the trail."""
-    if random.randint(1, 4) == 1:
+    """50% chance each turn to trigger a risky random trail encounter."""
+    if random.randint(1, 2) != 1:
+        return
+
+    encounter = random.randint(1, 7)
+
+    # 1. Stranded Jeep
+    if encounter == 1:
         print("\n🚨 TRAIL ENCOUNTER: You spot a stranded Jeep stuck axle-deep in a muddy rut!")
-        print("1. 🪝 Hook up the winch and pull them out (-5% Fuel, +250 Trail Points)")
-        print("2. 👋 Give a polite wave and keep rolling (No fuel lost)")
-        help_choice = input("What do you do? (1 or 2): ")
+        print("1. 🪝 Hook up the winch and pull them out (-8% Fuel, +250 pts, small risk of winch strain)")
+        print("2. 👋 Give a polite wave and keep rolling (Safe)")
+        ans = input("What do you do? (1 or 2): ")
         time.sleep(0.8)
 
-        if help_choice == "1":
-            rig["fuel"] -= 5
+        if ans == "1":
+            rig["fuel"] -= 8
             rig["trail_points"] += 250
-            print("-> 💪 Winch engaged! You pulled them right out. They toss you a grateful Jeep wave!")
-            print("   (-5% Fuel | +250 Trail Points)")
+            if random.randint(1, 10) <= 3:
+                rig["condition"] -= 12
+                print("-> 💥 You got them out, but the sudden jerk bent your recovery mount! (-8% Fuel, -12% Cond, +250 pts)")
+            else:
+                print("-> 💪 Clean pull! They toss you a grateful Jeep wave. (-8% Fuel, +250 pts)")
         else:
-            print("-> You ease past the rut and stay focused on your own fuel gauge.")
-        time.sleep(1)
+            print("-> You ease past the rut and protect your fuel gauge.")
+
+    # 2. Flash Flood Creek Crossing
+    elif encounter == 2:
+        print("\n🌊 TRAIL ENCOUNTER: A sudden flash flood has turned the creek crossing into rapids!")
+        print("1. 💨 Send it across the rushing water! (50% chance: +10 mi & +300 pts | 50% chance: water damage!)")
+        print("2. ⏳ Wait on the bank for the water to drop (-10% Fuel idling, Safe)")
+        ans = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if ans == "1":
+            if random.randint(1, 2) == 1:
+                rig["miles_traveled"] += 10
+                rig["trail_points"] += 300
+                print("-> 🔥 Water crested the hood, but your rig powered right through! (+10 miles, +300 pts)")
+            else:
+                rig["condition"] -= 25
+                rig["fuel"] -= 10
+                print("-> 💀 The current shoved you into a submerged boulder! (-25% Cond, -10% Fuel)")
+        else:
+            rig["fuel"] -= 10
+            print("-> Smart call. You idled until the water dropped and crossed safely. (-10% Fuel)")
+
+    # 3. Sketchy Cliffside Shortcut
+    elif encounter == 3:
+        print("\n⛰️ TRAIL ENCOUNTER: You spot a narrow, crumbling cliffside shelf that cuts off miles of trail!")
+        print("1. 🧗 Hug the cliff edge and take the shortcut (50% chance: +12 mi & +350 pts | 50% chance: rock slide!)")
+        print("2. 🌲 Stay on the main wooded trail (Safe)")
+        ans = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if ans == "1":
+            if random.randint(1, 2) == 1:
+                rig["miles_traveled"] += 12
+                rig["trail_points"] += 350
+                print("-> 🏆 White-knuckle driving, but you cleared the shelf without a scratch! (+12 miles, +350 pts)")
+            else:
+                rig["condition"] -= 28
+                print("-> 💥 The outer edge gave way! You slammed down hard on your skid plates. (-28% Cond)")
+        else:
+            print("-> Better safe than sorry. You stick to the main trail.")
+
+    # 4. Mountain Mudslide
+    elif encounter == 4:
+        print("\n🌧️ TRAIL ENCOUNTER: Heavy rain triggers a mudslide rolling down the ridge ahead!")
+        print("1. 🔥 Gun it to beat the slide (-8% Fuel, +200 pts, 40% chance of getting clipped by debris)")
+        print("2. 🛑 Reverse to high ground and wait it out (-12% Fuel, Safe)")
+        ans = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if ans == "1":
+            rig["fuel"] -= 8
+            rig["trail_points"] += 200
+            if random.randint(1, 10) <= 4:
+                rig["condition"] -= 20
+                print("-> 💥 A rolling boulder clipped your rear quarter panel as you shot past! (-8% Fuel, -20% Cond, +200 pts)")
+            else:
+                print("-> 🏎️ You beat the slide by inches! Adrenaline is pumping. (-8% Fuel, +200 pts)")
+        else:
+            rig["fuel"] -= 12
+            print("-> You backed up safely and waited for the ridge to settle. (-12% Fuel)")
+
+    # 5. Unmarked Logging Road
+    elif encounter == 5:
+        print("\n🪵 TRAIL ENCOUNTER: An overgrown, unmarked logging road branches off to the left.")
+        print("1. 🧭 Gamble on the logging road (60% chance: +10 mi & +200 pts | 40% chance: dead end & stumps)")
+        print("2. 🗺️ Stick to the mapped trail (Safe)")
+        ans = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if ans == "1":
+            if random.randint(1, 10) <= 6:
+                rig["miles_traveled"] += 10
+                rig["trail_points"] += 200
+                print("-> 🎯 Jackpot! It's a smooth logging cut-through! (+10 miles, +200 pts)")
+            else:
+                rig["condition"] -= 18
+                rig["fuel"] -= 8
+                print("-> ❌ Dead end! Backing out in the dark, you nailed a hidden tree stump. (-18% Cond, -8% Fuel)")
+        else:
+            print("-> You stay on the main trail and avoid getting lost.")
+
+    # 6. Massive Fallen Log
+    elif encounter == 6:
+        print("\n🪵 TRAIL ENCOUNTER: A massive fallen oak log completely blocks the trail!")
+        print("1. 🪝 Hook up your tow strap and drag the log off the trail (-7% Fuel, +200 pts, small chance of strap snap)")
+        print("2. 🚙 Try to crawl straight over the log (+5 mi, -15% Cond from undercarriage scrape)")
+        ans = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if ans == "1":
+            rig["fuel"] -= 7
+            rig["trail_points"] += 200
+            if random.randint(1, 10) <= 3:
+                rig["condition"] -= 10
+                print("-> 💥 The log budged, but a branch whipped back and dented your bumper! (-7% Fuel, -10% Cond, +200 pts)")
+            else:
+                print("-> 💪 4-Lo did the work! You dragged the log clear of the trail. (-7% Fuel, +200 pts)")
+        else:
+            rig["miles_traveled"] += 5
+            rig["condition"] -= 15
+            rig["trail_points"] += 100
+            print("-> 😖 Loud metal crunch on your skid plates, but you cleared the log! (+5 miles, -15% Cond, +100 pts)")
+
+    # 7. Angry Mountain Bear (Instant Game Over if answered wrong!)
+    else:
+        print("\n🐻 TRAIL ENCOUNTER: A massive, angry grizzly bear steps onto the trail right in front of your rig!")
+        print("1. 📯 Stay inside with windows rolled up, rev the engine, and lay on the horn")
+        print("2. 🏃 Hop out of the rig and wave your arms to scare it off the trail")
+        ans = input("What do you do? (1 or 2): ")
+        time.sleep(0.8)
+
+        if ans == "1":
+            rig["fuel"] -= 6
+            rig["trail_points"] += 250
+            print("-> 🔊 Smart move! The horn and engine roar startled the bear back into the trees. (-6% Fuel, +250 pts)")
+        else:
+            rig["condition"] = 0
+            rig["game_over_reason"] = "bear"
+            print("-> 🐻💨 BAD CALL! The grizzly charged! You scrambled back inside, but it shredded your tires and radiator!")
+            print("   Your trail run is IMMEDIATELY OVER!")
+
+    time.sleep(1)
 
 
 def play_turn(rig):
     """Runs a single turn on the trail and updates the rig dictionary."""
-    # Check for random Stranded Jeep encounter
+    # Check for a risky random encounter
     check_trail_encounter(rig)
 
-    # Stop turn early if winching ran the tank dry
-    if rig["fuel"] <= 0:
+    # Stop turn early if the encounter broke the rig or emptied the tank
+    if rig["fuel"] <= 0 or rig["condition"] <= 0:
         return
 
-    # Pick a random trail obstacle
-    obstacle_number = random.randint(1, 3)
-    if obstacle_number == 1:
-        obstacle = "🌊 Deep Mud Pit"
-    elif obstacle_number == 2:
-        obstacle = "🪨 Jagged Boulder Field"
-    else:
-        obstacle = "🌲 Tight Timber Mountain Climb"
+    # Pick from 6 varied trail obstacles
+    obstacles = [
+        "🌊 Deep Mud Pit",
+        "🪨 Jagged Boulder Field",
+        "🌲 Tight Timber Mountain Climb",
+        "🪵 Fallen Pine Tree Across the Trail",
+        "⛰️ Steep Loose-Gravel Switchback",
+        "🕳️ Deep Washed-Out Rut"
+    ]
+    obstacle = random.choice(obstacles)
 
     print(f"\n⚠️  AHEAD IN THE WOODS: {obstacle}!")
     print("1. 🐢 Shift into 4-Lo and crawl (Safe, burns more gas, +100 pts)")
@@ -190,8 +322,8 @@ def play_turn(rig):
     # Process player choice and update rig dictionary values
     if choice == "1":
         miles_gained = random.randint(7, 11)
-        fuel_used = random.randint(13, 18) + rig["size_fuel_mod"] + psi_fuel_mod
-        damage = max(0, random.randint(1, 6) + rig["size_damage_mod"] + psi_damage_mod)
+        fuel_used = random.randint(14, 19) + rig["size_fuel_mod"] + psi_fuel_mod
+        damage = max(0, random.randint(2, 8) + rig["size_damage_mod"] + psi_damage_mod)
 
         rig["miles_traveled"] += miles_gained
         rig["fuel"] -= fuel_used
@@ -202,9 +334,9 @@ def play_turn(rig):
         print(f"   +{miles_gained} miles | -{fuel_used}% fuel | -{damage}% wear | +100 Trail Points")
 
     elif choice == "2":
-        miles_gained = random.randint(12, 17)
-        fuel_used = random.randint(10, 15) + rig["size_fuel_mod"] + psi_fuel_mod
-        damage = max(0, random.randint(15, 28) + rig["size_damage_mod"] + psi_damage_mod)
+        miles_gained = random.randint(12, 16)
+        fuel_used = random.randint(11, 16) + rig["size_fuel_mod"] + psi_fuel_mod
+        damage = max(0, random.randint(18, 32) + rig["size_damage_mod"] + psi_damage_mod)
 
         rig["miles_traveled"] += miles_gained
         rig["fuel"] -= fuel_used
@@ -216,8 +348,8 @@ def play_turn(rig):
 
     elif choice == "3":
         miles_gained = random.randint(4, 7)
-        fuel_used = random.randint(7, 11) + rig["size_fuel_mod"] + psi_fuel_mod
-        damage = max(0, rig["size_damage_mod"] + psi_damage_mod)
+        fuel_used = random.randint(8, 12) + rig["size_fuel_mod"] + psi_fuel_mod
+        damage = max(0, random.randint(0, 4) + rig["size_damage_mod"] + psi_damage_mod)
 
         rig["miles_traveled"] += miles_gained
         rig["fuel"] -= fuel_used
@@ -274,13 +406,17 @@ def show_final_report(rig, goal_miles):
         else:
             badge = "🥉 MUDDY SURVIVOR (Trail Rated Bronze Badge)"
     else:
-        if rig["fuel"] == 0:
+        if rig.get("game_over_reason") == "bear":
+            print(f"🐻 STATUS: GAME OVER - A grizzly bear ended {rig['driver_name']}'s trail run early!")
+            badge = "🐻 BEAR BAIT (Stay Inside the Rig!)"
+        elif rig["fuel"] == 0:
             print(f"⛽ STATUS: GAME OVER - {rig['driver_name']}'s {rig['full_rig']} ran out of gas deep in the woods!")
+            badge = "🪝 STRANDED ROOKIE (Needs a Tow Strap)"
         else:
             print(f"💥 STATUS: GAME OVER - {rig['driver_name']}'s {rig['full_rig']} snapped an axle! Calling for a winch recovery.")
+            badge = "🪝 STRANDED ROOKIE (Needs a Tow Strap)"
 
         final_score = rig["trail_points"]
-        badge = "🪝 STRANDED ROOKIE (Needs a Tow Strap)"
 
     print("--------------------------------------------------------")
     print(f"Driver Name           : {rig['driver_name']}")
@@ -365,7 +501,6 @@ def main():
 
     final_score = show_final_report(rig, goal_miles)
     show_leaderboard(rig, final_score)
-
 
 if __name__ == "__main__":
     main()
